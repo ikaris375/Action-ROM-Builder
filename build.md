@@ -86,6 +86,16 @@ results change.
     before the runner-context fix at `3a5dbc7`, so that run cannot validate the
     fix. The ROM workflow is currently manually dispatched; it still needs a
     new `workflow_dispatch` run to validate job creation and proceed to build.
+15. Inspected the follow-up kernel archive `logs_129583648661.zip` from run
+    `47930324518`. Dependency installation and kernel source fetch passed. The
+    build progressed further than the previous run, then stopped because
+    `IS_MTK_LP_SYS_HANDLE_VALID` in
+    `drivers/misc/mediatek/base/power/spm/common/mtk_lp_sysfs.h:94` triggered
+    `-Werror=misleading-indentation` while compiling `mtk_idle_sysfs.c`. No
+    kernel image or boot image was produced. The next build attempt must either
+    clarify the macro's conditional with braces in the kernel source or make
+    this legacy warning non-fatal; choose the source fix if the kernel fork is
+    available for editing.
 
 ## Current status and next work
 
@@ -96,7 +106,8 @@ results change.
   is not copied into the builder repo; the workflow fetches the vendor repo
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
-- Validate the kernel workflow's GCC warning overrides with a new Actions run.
+- Fix the `IS_MTK_LP_SYS_HANDLE_VALID` misleading-indentation diagnostic, then
+  rerun the kernel build; run `47930324518` produced no artifacts.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
