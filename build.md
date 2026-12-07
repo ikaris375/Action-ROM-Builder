@@ -66,10 +66,16 @@ results change.
 10. Added a second vendor-log commit and verified the fork's branch ref at
     `2683cbbf86c1d2678ae6770bf486b842f93660cc`. The vendor tree is now
     synchronized to the fork; no ROM or boot image has been built yet.
+11. Merged the remote builder commits `22cc2c4` and `f37df73`, preserving the
+    kernel workflow's source-change trigger and keeping this device/vendor
+    setup on top. Published builder merge commit `02031ec` to `main`. The push
+    started kernel CI run `47927946500`; checkout, dependencies, and source
+    fetch have passed, with compilation still in progress at log update time.
 
 ## Current status and next work
 
-- The device tree is synchronized into the builder checkout. The vendor tree
+- The device tree is synchronized into the builder checkout at builder commit
+  `02031ec`. The vendor tree
   is published on the user's fork at `lineage-18.1` (initial fork commit
   `9ac20ff`, current documentation commit `2683cbb`). Its proprietary content
   is not copied into the builder repo; the workflow fetches the vendor repo
