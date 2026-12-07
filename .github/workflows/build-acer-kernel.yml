@@ -30,7 +30,7 @@ jobs:
 
       - name: Fetch Acer MT6761 4.9 kernel
         env:
-          KERNEL_REF: f8c7739e1bcfb7d848a5bfa073e14ed19925cf6b
+          KERNEL_REF: ba7cd0ff6635e851edf81aa44bcf8af42bcb9343
         run: |
           mkdir -p kernel/acer
           git clone --depth 1 --branch main \

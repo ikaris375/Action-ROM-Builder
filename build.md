@@ -106,6 +106,14 @@ results change.
     SHA and trigger kernel run `47935782662`. At the user's request, stopped
     monitoring before completion. The last observed status was in progress;
     no success, failure, or artifact result has been confirmed yet.
+18. The subsequently downloaded archive `logs_129598073713.zip` is from that
+    kernel run and confirms the sysfs fix compiled past the previous failure.
+    Compilation then stopped at
+    `drivers/pinctrl/mediatek/pinctrl-mtk-common.h:367` because the declaration
+    used `const const`, diagnosed as `-Werror=duplicate-decl-specifier`. Removed
+    the duplicate qualifier and pushed kernel commit
+    `ba7cd0ff6635e851edf81aa44bcf8af42bcb9343`. Updated the builder pin to this
+    revision to trigger a rebuild with both source fixes.
 
 ## Current status and next work
 
@@ -117,8 +125,8 @@ results change.
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
 - Build and verify kernel source commit
-  `f8c7739e1bcfb7d848a5bfa073e14ed19925cf6b`; run `47930324518` produced no
-  artifacts.
+  `ba7cd0ff6635e851edf81aa44bcf8af42bcb9343`; run `47930324518` and the
+  follow-up run `47935782662` both failed before producing artifacts.
 - Check the eventual result and artifacts for kernel run `47935782662`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
