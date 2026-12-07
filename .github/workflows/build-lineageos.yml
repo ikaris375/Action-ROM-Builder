@@ -19,8 +19,6 @@ jobs:
   build-lineageos:
     runs-on: ubuntu-latest
     timeout-minutes: 360
-    env:
-      LINEAGE_DIR: ${{ runner.temp }}/lineage
     steps:
       - name: Checkout T482L device tree and workflow
         uses: actions/checkout@v4
@@ -44,7 +42,7 @@ jobs:
 
       - name: Initialize LineageOS 18.1 and add Acer kernel manifest
         env:
-          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+          LINEAGE_DIR: ${{ runner.temp }}/lineage
         run: |
           mkdir -p "$LINEAGE_DIR"
           cd "$LINEAGE_DIR"
@@ -57,7 +55,7 @@ jobs:
 
       - name: Add T482L device tree
         env:
-          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+          LINEAGE_DIR: ${{ runner.temp }}/lineage
         run: |
           mkdir -p "$LINEAGE_DIR/device/acer"
           cp -a "$GITHUB_WORKSPACE/device/acer/t482l" \
@@ -65,7 +63,7 @@ jobs:
 
       - name: Add Acer vendor tree
         env:
-          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+          LINEAGE_DIR: ${{ runner.temp }}/lineage
           VENDOR_TREE_URL: ${{ inputs.VENDOR_TREE_URL }}
           VENDOR_TREE_BRANCH: ${{ inputs.VENDOR_TREE_BRANCH }}
         run: |
@@ -88,7 +86,7 @@ jobs:
 
       - name: Build T482L ROM
         env:
-          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+          LINEAGE_DIR: ${{ runner.temp }}/lineage
           USE_CCACHE: '1'
           CCACHE_DIR: ${{ runner.temp }}/ccache
         run: |

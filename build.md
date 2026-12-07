@@ -71,6 +71,11 @@ results change.
     setup on top. Published builder merge commit `02031ec` to `main`. The push
     started kernel CI run `47927946500`; checkout, dependencies, and source
     fetch have passed, with compilation still in progress at log update time.
+12. Inspected the ROM workflow's empty run (`47927942057`). GitHub's annotation
+    identified the validation failure: `runner.temp` was referenced from the
+    job-level `env`, where the `runner` context is unavailable. Moved
+    `LINEAGE_DIR` to the individual steps' `env` blocks. This corrects workflow
+    validation; it has not yet run a full Android source sync or ROM build.
 
 ## Current status and next work
 
