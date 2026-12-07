@@ -96,6 +96,12 @@ results change.
     clarify the macro's conditional with braces in the kernel source or make
     this legacy warning non-fatal; choose the source fix if the kernel fork is
     available for editing.
+16. Fixed `IS_MTK_LP_SYS_HANDLE_VALID` in the Acer 4.9 kernel fork. It now
+    evaluates the argument once and returns `(Po != NULL) &&
+    (Po->_current != NULL)`, preserving its behavior without the misleading
+    indentation. Pushed kernel commit
+    `f8c7739e1bcfb7d848a5bfa073e14ed19925cf6b`; the builder workflow is now
+    pinned to that exact kernel revision for the next CI build.
 
 ## Current status and next work
 
@@ -106,8 +112,9 @@ results change.
   is not copied into the builder repo; the workflow fetches the vendor repo
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
-- Fix the `IS_MTK_LP_SYS_HANDLE_VALID` misleading-indentation diagnostic, then
-  rerun the kernel build; run `47930324518` produced no artifacts.
+- Build and verify kernel source commit
+  `f8c7739e1bcfb7d848a5bfa073e14ed19925cf6b`; run `47930324518` produced no
+  artifacts.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
