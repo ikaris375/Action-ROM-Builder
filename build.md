@@ -34,7 +34,8 @@ results change.
    vendor build fingerprint is
    `Acer/Acer_One8-T4-82L/AcerOne8T482L:10/QP1A.190711.020/1637807355:user/release-keys`.
 4. Initially extracted the image into a temporary local baseline at
-   `lineageos-t482l/vendor/acer/t482l/proprietary` (about 347 MiB). Generated a
+   `lineageos-t482l/vendor/acer/t482l-stock-extracted-baseline/proprietary`
+   (about 347 MiB). Generated a
    `t482l-vendor.mk` with 1,593 copy entries and a matching
    `proprietary-files.txt`. Stock build properties, precompiled SELinux policy,
    VINTF manifest duplicate, and preoptimized `.odex`/`.vdex`/`.art` files were
@@ -57,17 +58,22 @@ results change.
 8. The user-created `ikaris375/acer-t482l-vendor` repository was empty. Staged
    the upstream tree locally with `upstream` pointing to `codebht`, created a
    `lineage-18.1` branch for the user's fork, and added vendor-specific
-   provenance/validation notes in that repository's `build.md`.
+   provenance/validation notes in that repository's `build.md`. Published
+   vendor branch commit `9ac20ff` to the user's fork over authenticated SSH.
 9. Updated the device tree and ROM workflow to use the vendor path
    `vendor/acer/AcerOne8T482L` and default to the user's vendor fork's
    `lineage-18.1` branch.
+10. Added a second vendor-log commit and verified the fork's branch ref at
+    `2683cbbf86c1d2678ae6770bf486b842f93660cc`. The vendor tree is now
+    synchronized to the fork; no ROM or boot image has been built yet.
 
 ## Current status and next work
 
 - The device tree is synchronized into the builder checkout. The vendor tree
-  is staged locally on `lineage-18.1` and is being synchronized to the user's
-  vendor fork. Its proprietary content is not copied into the builder repo;
-  the workflow fetches the vendor repo directly.
+  is published on the user's fork at `lineage-18.1` (initial fork commit
+  `9ac20ff`, current documentation commit `2683cbb`). Its proprietary content
+  is not copied into the builder repo; the workflow fetches the vendor repo
+  directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
 - Validate the kernel workflow's GCC warning override with a new Actions run.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
