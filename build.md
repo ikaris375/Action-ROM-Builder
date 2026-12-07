@@ -102,6 +102,10 @@ results change.
     indentation. Pushed kernel commit
     `f8c7739e1bcfb7d848a5bfa073e14ed19925cf6b`; the builder workflow is now
     pinned to that exact kernel revision for the next CI build.
+17. Pushed builder commit `1283d55` to pin the kernel fetch to the fixed source
+    SHA and trigger kernel run `47935782662`. At the user's request, stopped
+    monitoring before completion. The last observed status was in progress;
+    no success, failure, or artifact result has been confirmed yet.
 
 ## Current status and next work
 
@@ -115,6 +119,7 @@ results change.
 - Build and verify kernel source commit
   `f8c7739e1bcfb7d848a5bfa073e14ed19925cf6b`; run `47930324518` produced no
   artifacts.
+- Check the eventual result and artifacts for kernel run `47935782662`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
