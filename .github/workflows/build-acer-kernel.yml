@@ -2,6 +2,13 @@ name: Build Acer T482L Linux 4.9 kernel
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/build-acer-kernel.yml'
+      - 'device/acer/t482l/**'
+      - 'local_manifests/roomservice.xml'
 
 permissions:
   contents: read
