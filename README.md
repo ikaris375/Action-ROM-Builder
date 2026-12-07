@@ -26,3 +26,18 @@ For example, your username is: JohnSmith
 Can be downloaded at [Release](../../releases)
 
 File not being uploaded to Release? Please check the step 'Check the output directory before uploading' and check the file name
+
+## Acer One 8 T4-82L (T482L) bring-up
+
+This fork now includes a T482L LineageOS 18.1 device-tree draft under
+`device/acer/t482l` and a local manifest for the Linux 4.9.190 kernel.
+
+- Run **Build Acer T482L Linux 4.9 kernel** first. It builds `Image.gz` and a
+  boot image and uploads both as a workflow artifact.
+- **Build LineageOS 18.1 for Acer T482L** attempts the ROM build on
+  `ubuntu-latest`. It syncs the 18.1 source, adds the device tree and kernel,
+  then builds `lineage_t482l-userdebug`.
+- A vendor tree is not included yet. Until Acer proprietary blobs, init and
+  SELinux configuration, and partition packaging are finished, a successful
+  kernel workflow is not a complete or device-ready LineageOS ROM. The ROM
+  workflow may also run out of disk on GitHub's standard hosted runner.
