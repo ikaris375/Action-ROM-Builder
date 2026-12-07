@@ -1,0 +1,52 @@
+name: Build Acer T482L Linux 4.9 kernel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-kernel:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout builder and device configuration
+        uses: actions/checkout@v4
+
+      - name: Install kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison device-tree-compiler flex gcc-aarch64-linux-gnu \
+            libelf-dev libncurses-dev libssl-dev make python-is-python3
+
+      - name: Fetch Acer MT6761 4.9 kernel
+        run: |
+          mkdir -p kernel/acer
+          git clone --depth 1 --branch main \
+            https://github.com/ikaris375/acer-one-8-t482l-kernel-working.git \
+            kernel/acer/mt6761
+
+      - name: Build kernel and boot image
+        working-directory: kernel/acer/mt6761
+        env:
+          ARCH: arm64
+          CROSS_COMPILE: aarch64-linux-gnu-
+          JOBS: 2
+          # mm/ adds its own -Werror; this specific GCC false positive wins
+          # over the directory-wide -Werror while keeping other diagnostics.
+          KCFLAGS: -Wno-error=array-bounds -Wno-error=maybe-uninitialized
+        run: |
+          ./build.sh
+          test -s out/acer_t482l/arch/arm64/boot/Image.gz
+          test -s out/acer_t482l/boot.img
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: acer-t482l-lineage-18.1-kernel
+          if-no-files-found: error
+          path: |
+            kernel/acer/mt6761/out/acer_t482l/arch/arm64/boot/Image.gz
+            kernel/acer/mt6761/out/acer_t482l/boot.img

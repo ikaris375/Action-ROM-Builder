@@ -1,0 +1,84 @@
+# Acer One 8 T4-82L LineageOS build log
+
+This file is the running engineering log for the T482L LineageOS 18.1 bring-up.
+Update it whenever device configuration, vendor files, build workflows, or test
+results change.
+
+## Target and source baseline
+
+- Device: Acer One 8 T4-82L, device codename `t482l`, MediaTek MT6761.
+- ROM target: LineageOS 18.1 / Android 11 (`lineage-18.1`).
+- Kernel target: Acer 4.9.190 tree, `acer_t482l_defconfig`, repo
+  `ikaris375/acer-one-8-t482l-kernel-working`, path `kernel/acer/mt6761`.
+- Stock vendor baseline: Android 10 / vendor API and VNDK level 29.
+- Known stock boot format: v2 header, 2048-byte pages, base `0x40000000`,
+  kernel offset `0x00080000`, ramdisk offset `0x11b00000`, DTB offset
+  `0x07880000`. Boot and recovery partitions are each 32 MiB.
+
+## Work log — 2026-12-08
+
+1. Inspected the downloaded GitHub Actions log archive
+   `logs_129554316551.zip`. Checkout and dependency installation succeeded;
+   kernel compilation stopped in `mm/swap_state.c` while compiling the arm64
+   atomic exchange in `arch/arm64/include/asm/cmpxchg.h`. GCC reported
+   `-Werror=array-bounds` for `swapin_readahead_hits` (`atomic_t`). This is a
+   legacy-kernel/GCC warning promoted by `mm/Makefile`'s directory-level
+   `-Werror`; the many later warnings are not the first failure.
+2. Updated the builder kernel workflow to pass
+   `KCFLAGS=-Wno-error=array-bounds -Wno-error=maybe-uninitialized`. The
+   specific array-bounds override is intended to neutralize this warning while
+   preserving unrelated warning diagnostics. A new Actions run is still needed
+   to confirm the fix.
+3. Found the stock vendor image at `gpu-work/stock/vendor.img`. Its SHA-256 is
+   `27bdd9a34296ece93d1e008a81ebae1abb1f0468b497f72e9295a80979123aa8`; its
+   vendor build fingerprint is
+   `Acer/Acer_One8-T4-82L/AcerOne8T482L:10/QP1A.190711.020/1637807355:user/release-keys`.
+4. Initially extracted the image into a temporary local baseline at
+   `lineageos-t482l/vendor/acer/t482l/proprietary` (about 347 MiB). Generated a
+   `t482l-vendor.mk` with 1,593 copy entries and a matching
+   `proprietary-files.txt`. Stock build properties, precompiled SELinux policy,
+   VINTF manifest duplicate, and preoptimized `.odex`/`.vdex`/`.art` files were
+   excluded. This generated tree was retained as a comparison archive, not the
+   selected vendor source.
+5. Expanded `device/acer/t482l` with the stock VINTF manifest, a boot fstab
+   extracted from the stock ramdisk, a captured DTB image, MTK platform flags,
+   32 MiB boot/recovery sizes, VNDK 29 settings, and Lineage product metadata.
+   These settings are an initial bring-up configuration, not yet validated by a
+   complete Android build or device boot.
+6. Updated the ROM workflow to accept a vendor-tree URL or a vendor tree
+   present in the checked-out workspace. It now stops with a clear error when
+   neither is provided.
+7. Inspected `codebht/android_vendor_acer_T482L` on `lineage-20.0`. Its
+   generated vendor makefile and Soong modules contain 1,293 files; comparison
+   with the stock vendor image found 1,247 byte-identical files, 35 differing
+   files, and 11 files absent from that image. This is a stronger starting
+   point than the temporary broad copy list, but the branch still requires an
+   Android 11 build and runtime validation.
+8. The user-created `ikaris375/acer-t482l-vendor` repository was empty. Staged
+   the upstream tree locally with `upstream` pointing to `codebht`, created a
+   `lineage-18.1` branch for the user's fork, and added vendor-specific
+   provenance/validation notes in that repository's `build.md`.
+9. Updated the device tree and ROM workflow to use the vendor path
+   `vendor/acer/AcerOne8T482L` and default to the user's vendor fork's
+   `lineage-18.1` branch.
+
+## Current status and next work
+
+- The device tree is synchronized into the builder checkout. The vendor tree
+  is staged locally on `lineage-18.1` and is being synchronized to the user's
+  vendor fork. Its proprietary content is not copied into the builder repo;
+  the workflow fetches the vendor repo directly.
+- No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
+- Validate the kernel workflow's GCC warning override with a new Actions run.
+- Obtain the exact stock scatter/super metadata; set and verify dynamic
+  partition group names/sizes before generating OTA metadata.
+- Verify DTB handling and boot-image contents against the stock v2 boot image.
+- Validate vendor API 29 compatibility with Android 11, including VINTF,
+  SELinux, init services, firmware, and blob dependencies.
+- Build and test recovery/OTA installation. The expected `otapackage` ZIP is
+  not automatically guaranteed to be TWRP-flashable: the recovery must support
+  this device's dynamic partitions and the package metadata must match the
+  actual partition layout. Test with the device-specific TWRP before treating
+  the package as installable.
+- Only call the ROM bootable or flashable after installing and testing it on the
+  T482L, with a verified stock restore image available.

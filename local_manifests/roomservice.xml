@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <remote name="acer" fetch="https://github.com/" />
+    <project name="ikaris375/acer-one-8-t482l-kernel-working"
+             path="kernel/acer/mt6761"
+             remote="acer"
+             revision="main" />
+</manifest>

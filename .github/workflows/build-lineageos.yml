@@ -1,142 +1,106 @@
-name: Build LineageOS ROM
-
+name: Build LineageOS 18.1 for Acer T482L
 
 on:
   workflow_dispatch:
     inputs:
-      SYNC_URL:
-        description: 'SYNC_URL'
-        required: true
-        default: 'https://github.com/LineageOS/android.git'
-      MANIFEST_BRANCH:
-        description: 'MANIFEST_BRANCH'
-        required: true
-        default: 'lineage-21.0'
-      DEVICE_TREE_URL:
-        description: 'DEVICE_TREE_URL'
-        required: true
-        default: 'https://github.com/1ndev-ui/ROM_CG65_device_tree.git'
-      DEVICE_TREE_BRANCH:
-        description: 'DEVICE_TREE_BRANCH'
-        required: true
-        default: 'lineage-21.0'
-      DEVICE_PATH:
-        description: 'DEVICE_PATH'
-        required: true
-        default: 'device/vortex/CG65'
-      COMMON_TREE_URL:
-        description: 'COMMON_TREE_URL (if no common tree, leave blank)'
+      VENDOR_TREE_URL:
+        description: Acer T482L vendor repository URL
         required: false
-      COMMON_PATH:
-        description: 'COMMON_PATH (if no common tree, leave blank)'
+        default: 'https://github.com/ikaris375/acer-t482l-vendor.git'
+      VENDOR_TREE_BRANCH:
+        description: Branch of the Acer vendor repository
         required: false
-      DEVICE_NAME:
-        description: 'DEVICE_NAME'
-        required: true
-        default: 'CG65'
-      MAKEFILE_NAME:
-        description: 'MAKEFILE_NAME'
-        required: true
-        default: 'lineage_CG65'
+        default: lineage-18.1
+
+permissions:
+  contents: read
 
 jobs:
   build-lineageos:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 360
+    env:
+      LINEAGE_DIR: ${{ runner.temp }}/lineage
     steps:
-    - name: Check if sender is repository owner
-      if: github.event.repository.owner.login == github.event.sender.login
-      run: |
-        echo "Sender is the repository owner"
-    - name: Not the repository owner
-      if: github.event.repository.owner.login != github.event.sender.login
-      run: |
-        echo "Sender is not the repository owner"
-        exit 1
+      - name: Checkout T482L device tree and workflow
+        uses: actions/checkout@v4
 
-    - name: Cleanup
-      uses: rokibhasansagar/slimhub_actions@main
+      - name: Free runner workspace
+        uses: rokibhasansagar/slimhub_actions@main
 
-    - name: Initialize workspace
-      run: |
-        mkdir workspace
-        cd workspace
-        echo "workspace-folder=$(pwd)" >> $GITHUB_OUTPUT
-      id: pwd
+      - name: Prepare Android build environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git aria2
+          git clone https://gitlab.com/OrangeFox/misc/scripts "$RUNNER_TEMP/rom-build-scripts"
+          cd "$RUNNER_TEMP/rom-build-scripts"
+          sudo bash setup/android_build_env.sh
+          sed -i 's/cd -/cd ../g' setup/install_android_sdk.sh
+          sudo bash setup/install_android_sdk.sh
+          mkdir -p "$RUNNER_TEMP/ccache"
+          echo "USE_CCACHE=1" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+          ccache -M 8G
 
-    - name: Prepare the build environment
-      run: |
-        sudo apt install git aria2 -y
-        export JAVA_HOME=$(readlink -f $(which java))
-        git clone https://gitlab.com/OrangeFox/misc/scripts
-        cd scripts
-        sudo bash setup/android_build_env.sh
-        sed -i 's/cd -/cd ../g' setup/install_android_sdk.sh
-        sudo bash setup/install_android_sdk.sh
-        mkdir ${{ steps.pwd.outputs.workspace-folder }}/ccache
-        export USE_CCACHE=1
-        export CCACHE_DIR=${{ steps.pwd.outputs.workspace-folder }}/ccache/
-        ccache -M 50G
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+      - name: Initialize LineageOS 18.1 and add Acer kernel manifest
+        env:
+          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+        run: |
+          mkdir -p "$LINEAGE_DIR"
+          cd "$LINEAGE_DIR"
+          repo init -u https://github.com/LineageOS/android.git \
+            -b lineage-18.1 --git-lfs --depth=1
+          mkdir -p .repo/local_manifests
+          cp "$GITHUB_WORKSPACE/local_manifests/roomservice.xml" \
+            .repo/local_manifests/roomservice.xml
+          repo sync --current-branch --no-clone-bundle -j2 --fail-fast
 
-    - name: Clone and sync Lineage sources
-      run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}
-        mkdir lineage
-        cd lineage
-        repo init -u ${{ github.event.inputs.SYNC_URL }} -b ${{ github.event.inputs.MANIFEST_BRANCH }} --git-lfs
-        repo sync
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+      - name: Add T482L device tree
+        env:
+          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+        run: |
+          mkdir -p "$LINEAGE_DIR/device/acer"
+          cp -a "$GITHUB_WORKSPACE/device/acer/t482l" \
+            "$LINEAGE_DIR/device/acer/t482l"
 
-    - name: Clone device tree
-      run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}/lineage/
-        git clone ${{ github.event.inputs.DEVICE_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.DEVICE_PATH }}
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+      - name: Add Acer vendor tree
+        env:
+          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+          VENDOR_TREE_URL: ${{ inputs.VENDOR_TREE_URL }}
+          VENDOR_TREE_BRANCH: ${{ inputs.VENDOR_TREE_BRANCH }}
+        run: |
+          mkdir -p "$LINEAGE_DIR/vendor/acer"
+          if [ -n "$VENDOR_TREE_URL" ]; then
+            git clone --depth=1 --branch "$VENDOR_TREE_BRANCH" \
+              "$VENDOR_TREE_URL" "$LINEAGE_DIR/vendor/acer/AcerOne8T482L"
+          elif [ -d "$GITHUB_WORKSPACE/vendor/acer/AcerOne8T482L" ]; then
+            cp -a "$GITHUB_WORKSPACE/vendor/acer/AcerOne8T482L" \
+              "$LINEAGE_DIR/vendor/acer/AcerOne8T482L"
+          else
+            echo "Vendor blobs are missing. Set VENDOR_TREE_URL to the T482L vendor tree." >&2
+            exit 1
+          fi
 
-    - name: Clone common tree
-      if: |
-        github.event.inputs.COMMON_TREE_URL != null
-        && github.event.inputs.COMMON_PATH != null
-      run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}/lineage/
-        git clone ${{ github.event.inputs.COMMON_TREE_URL }} -b ${{ github.event.inputs.DEVICE_TREE_BRANCH }} ./${{ github.event.inputs.COMMON_PATH }}
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 12
 
-    - name: Set Swap Space
-      uses: pierotofy/set-swap-space@master
-      with:
-        swap-size-gb: 12
+      - name: Build T482L ROM
+        env:
+          LINEAGE_DIR: ${{ env.LINEAGE_DIR }}
+          USE_CCACHE: '1'
+          CCACHE_DIR: ${{ runner.temp }}/ccache
+        run: |
+          cd "$LINEAGE_DIR"
+          source build/envsetup.sh
+          ccache -M 8G
+          lunch lineage_t482l-userdebug
+          m -j2 otapackage
 
-    - name: Build Lineage ROM
-      run: |
-        cd ${{ steps.pwd.outputs.workspace-folder }}/lineage/
-        . build/envsetup.sh
-        export USE_CCACHE=1
-        export CCACHE_DIR=ccache/
-        ccache -M 50G
-        lunch ${{ github.event.inputs.MAKEFILE_NAME }}
-        m otapackage
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
-      continue-on-error: true
-
-    - name: Check the output directory before uploading
-      run: |
-        ls -al ${{ steps.pwd.outputs.workspace-folder }}/lineage/out/target/product/
-        echo
-        ls -al ${{ steps.pwd.outputs.workspace-folder }}/lineage/out/target/product/${{ github.event.inputs.DEVICE_NAME }}/
-
-    - name: Upload to Release
-      uses: softprops/action-gh-release@v1
-      with:
-        files: |
-          ${{ steps.pwd.outputs.workspace-folder }}/lineage/out/target/product/${{ github.event.inputs.DEVICE_NAME }}/*.zip
-        name: ${{ github.event.inputs.DEVICE_NAME }}-${{ github.run_id }}
-        tag_name: ${{ github.run_id }}
-        body: |
-          Manifest: ${{ github.event.inputs.MANIFEST_BRANCH }}
-          Device: ${{ github.event.inputs.DEVICE_NAME }}
-          Target: ${{ github.event.inputs.BUILD_TARGET }}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload ROM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineage-18.1-t482l-${{ github.run_number }}
+          if-no-files-found: error
+          path: ${{ runner.temp }}/lineage/out/target/product/t482l/*.zip
