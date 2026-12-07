@@ -43,7 +43,7 @@ jobs:
           JOBS: 2
           # mm/ adds its own -Werror; this specific GCC false positive wins
           # over the directory-wide -Werror while keeping other diagnostics.
-          KCFLAGS: -Wno-error=array-bounds -Wno-error=maybe-uninitialized
+          KCFLAGS: -Wno-error=array-bounds -Wno-error=maybe-uninitialized -Wno-error=stringop-overflow
         run: |
           ./build.sh
           test -s out/acer_t482l/arch/arm64/boot/Image.gz

@@ -76,6 +76,16 @@ results change.
     job-level `env`, where the `runner` context is unavailable. Moved
     `LINEAGE_DIR` to the individual steps' `env` blocks. This corrects workflow
     validation; it has not yet run a full Android source sync or ROM build.
+13. Inspected the newer downloaded archive `logs_129577300897.zip`. This is
+    the 4.9 kernel workflow, not the ROM workflow. Compilation stopped in
+    `drivers/misc/mediatek/accdet/mt6357/accdet.c` because GCC promoted eight
+    `strncat`/`stringop-overflow` warnings to errors. Added
+    `-Wno-error=stringop-overflow` to the kernel build's existing targeted
+    warning overrides; a rerun is needed to expose any later compiler issues.
+14. The screenshot of ROM run `47928567542` confirms it used commit `c9c8176`,
+    before the runner-context fix at `3a5dbc7`, so that run cannot validate the
+    fix. The ROM workflow is currently manually dispatched; it still needs a
+    new `workflow_dispatch` run to validate job creation and proceed to build.
 
 ## Current status and next work
 
@@ -86,7 +96,9 @@ results change.
   is not copied into the builder repo; the workflow fetches the vendor repo
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
-- Validate the kernel workflow's GCC warning override with a new Actions run.
+- Validate the kernel workflow's GCC warning overrides with a new Actions run.
+- Manually dispatch the corrected ROM workflow; the screenshot run predates
+  the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
   partition group names/sizes before generating OTA metadata.
 - Verify DTB handling and boot-image contents against the stock v2 boot image.
