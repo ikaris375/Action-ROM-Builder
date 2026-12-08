@@ -127,6 +127,13 @@ results change.
     `a978ec1d8af27143312446bef9812c657578bd1d` and pinned the builder workflow
     to it to restart CI. Confirmed new kernel run `48057309629` is in progress
     on builder commit `adf2264`.
+21. Inspected `logs_129916544980.zip`. The build compiled past the prior SDIO
+    failure and stopped in WLAN `wlanCfgParse`: three calls cleared the
+    `int8_t *apcArgv[WLAN_CFG_ARGV_MAX]` array with only `WLAN_CFG_ARGV_MAX`
+    bytes. Changed those clears to `sizeof(apcArgv)`, so all pointer elements
+    are reset. Pushed kernel commit
+    `69fac52d0fd142df73f8397cebd2856954edadc5` and pinned the builder workflow
+    to that revision to trigger the next kernel build.
 
 ## Current status and next work
 
@@ -138,9 +145,9 @@ results change.
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
 - Build and verify kernel source commit
-  `a978ec1d8af27143312446bef9812c657578bd1d`; previous kernel runs failed
+  `69fac52d0fd142df73f8397cebd2856954edadc5`; previous kernel runs failed
   before producing artifacts.
-- Check the eventual result and artifacts for kernel run `48057309629`.
+- Check the new kernel CI run triggered by this source pin update.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
