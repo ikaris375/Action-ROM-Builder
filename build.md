@@ -135,6 +135,14 @@ results change.
     `69fac52d0fd142df73f8397cebd2856954edadc5` and pinned the builder workflow
     to that revision to trigger the next kernel build. Confirmed run
     `48059986420` is in progress on builder commit `06fea55`.
+22. Inspected `logs_129923745950.zip`. The build passed the pointer-array fix
+    and failed in `compat_priv()` with `-Werror=uninitialized` for
+    `iwp.length` and `iwp.flags`: the function retested request flags after
+    invoking a callback, which may change them before copyback. Captured the
+    initial compat decision once, reused it for setup and copyback, and zero-
+    initialized `iwp`. Pushed kernel commit
+    `0a06e16ade5eafde7f11336a4553978969ec6f31` and pinned the builder to it to
+    restart kernel CI.
 
 ## Current status and next work
 
@@ -146,9 +154,9 @@ results change.
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
 - Build and verify kernel source commit
-  `69fac52d0fd142df73f8397cebd2856954edadc5`; previous kernel runs failed
+  `0a06e16ade5eafde7f11336a4553978969ec6f31`; previous kernel runs failed
   before producing artifacts.
-- Check the eventual result and artifacts for kernel run `48059986420`.
+- Check the new kernel CI run triggered by this source pin update.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
