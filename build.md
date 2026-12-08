@@ -168,6 +168,11 @@ results change.
     non-warning errors without requiring a rebuild for each warning category.
     Pushed builder commit `af4d503`; confirmed kernel run `48066551152` is in
     progress.
+26. The downloaded `logs_129941531770.zip` shows the broad override alone did
+    not demote `array-bounds`: the warning is promoted again by the kernel's
+    `mm/Makefile` directory flag. Kept broad `-Wno-error` and added the proven
+    targeted `-Wno-error=array-bounds` exception. This keeps other warning
+    classes non-fatal while handling the directory-level override.
 
 ## Current status and next work
 
@@ -178,10 +183,9 @@ results change.
   is not copied into the builder repo; the workflow fetches the vendor repo
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
-- The latest archived build stopped because a legacy warning was treated as an
-  error. The workflow now uses broad warning demotion; check the next run for
-  hard compiler errors and generated artifacts.
-- Kernel run `48066551152` is currently in progress with `KCFLAGS=-Wno-error`.
+- Kernel run `48066551152` failed on `array-bounds` because `mm/Makefile`
+  reapplied `-Werror`; the workflow now pairs global and targeted warning
+  demotion. Check the next run for hard compiler errors and artifacts.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic

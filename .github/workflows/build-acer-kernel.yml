@@ -46,8 +46,8 @@ jobs:
           ARCH: arm64
           CROSS_COMPILE: aarch64-linux-gnu-
           JOBS: 2
-          # Keep legacy warnings visible, but do not let them stop this build.
-          KCFLAGS: -Wno-error
+          # Keep legacy warnings visible; mm/ adds its own -Werror for array-bounds.
+          KCFLAGS: -Wno-error -Wno-error=array-bounds
         run: |
           ./build.sh
           test -s out/acer_t482l/arch/arm64/boot/Image.gz
