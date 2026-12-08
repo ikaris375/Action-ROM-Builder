@@ -181,7 +181,8 @@ results change.
     `-Wno-error*` options from `KCFLAGS` after per-directory C flags, so the
     requested warning demotion takes effect consistently. Pushed kernel commit
     `ff358b0f05d768145cbd46638b070b926361a967` and pinned the builder to it for
-    another live CI run.
+    another live CI run. Confirmed run `48069555383` is in progress on builder
+    commit `c8e02d2`.
 
 ## Current status and next work
 
@@ -196,6 +197,8 @@ results change.
   broad warning demotion. Kernel source commit
   `ff358b0f05d768145cbd46638b070b926361a967` reapplies the demotion options
   after those local flags; check the new run for hard errors and artifacts.
+- Monitor kernel run `48069555383` to completion and record its artifacts or
+  next hard error.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
