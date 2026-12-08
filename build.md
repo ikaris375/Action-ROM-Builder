@@ -133,7 +133,8 @@ results change.
     bytes. Changed those clears to `sizeof(apcArgv)`, so all pointer elements
     are reset. Pushed kernel commit
     `69fac52d0fd142df73f8397cebd2856954edadc5` and pinned the builder workflow
-    to that revision to trigger the next kernel build.
+    to that revision to trigger the next kernel build. Confirmed run
+    `48059986420` is in progress on builder commit `06fea55`.
 
 ## Current status and next work
 
@@ -147,7 +148,7 @@ results change.
 - Build and verify kernel source commit
   `69fac52d0fd142df73f8397cebd2856954edadc5`; previous kernel runs failed
   before producing artifacts.
-- Check the new kernel CI run triggered by this source pin update.
+- Check the eventual result and artifacts for kernel run `48059986420`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
