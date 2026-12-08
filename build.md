@@ -144,6 +144,15 @@ results change.
     `0a06e16ade5eafde7f11336a4553978969ec6f31` and pinned the builder to it to
     restart kernel CI. Confirmed run `48062428730` is in progress on builder
     commit `b107799`.
+23. Inspected `logs_129930345970.zip`. The build passed the compat-wrapper fix
+    and failed at `gl_cfg80211.c:3276` with `-Werror=memset-elt-size`. The
+    `uint32_t arBugReport` array used `sizeof(struct _EVENT_BUG_REPORT_T)` as
+    its element count, allocating four times the required bytes; downstream
+    code correctly treats it as 32-bit words. Changed the declaration to
+    divide the structure size by `sizeof(uint32_t)`, matching its clear, copy,
+    and iteration lengths. Pushed kernel commit
+    `b9bc1bbab2fb4a321305d266c74722ca0782b581` and pinned the builder to it to
+    restart CI.
 
 ## Current status and next work
 
@@ -155,9 +164,9 @@ results change.
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
 - Build and verify kernel source commit
-  `0a06e16ade5eafde7f11336a4553978969ec6f31`; previous kernel runs failed
+  `b9bc1bbab2fb4a321305d266c74722ca0782b581`; previous kernel runs failed
   before producing artifacts.
-- Check the eventual result and artifacts for kernel run `48062428730`.
+- Check the new kernel CI run triggered by this source pin update.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
