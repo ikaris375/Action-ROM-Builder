@@ -154,6 +154,14 @@ results change.
     `b9bc1bbab2fb4a321305d266c74722ca0782b581` and pinned the builder to it to
     restart CI. Confirmed run `48064142936` is in progress on builder commit
     `f0db5b9`.
+24. Inspected `logs_129934990614.zip`, the follow-up kernel failure. The build
+    passed the WLAN array-size fix, then stopped in `statsParseUDPInfo()` at
+    `stats.c:403` with `-Werror=misleading-indentation`: the DNS RX `if`
+    controls only `GLUE_SET_INDEPENDENT_PKT`, while the indented
+    `DBGLOG_LIMITED` call is unconditional. The compiler treats this as a fatal
+    error because the legacy kernel build promotes warnings to errors. Repeated
+    failures are distinct source/toolchain diagnostics revealed as compilation
+    advances; each hosted runner starts clean and recompiles the tree.
 
 ## Current status and next work
 
@@ -164,10 +172,9 @@ results change.
   is not copied into the builder repo; the workflow fetches the vendor repo
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
-- Build and verify kernel source commit
-  `b9bc1bbab2fb4a321305d266c74722ca0782b581`; previous kernel runs failed
-  before producing artifacts.
-- Check the eventual result and artifacts for kernel run `48064142936`.
+- The latest archived kernel build failed at the `stats.c:403`
+  misleading-indentation diagnostic; it produced no artifacts.
+- Fix that WLAN stats conditional before the next kernel run.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
