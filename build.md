@@ -172,7 +172,8 @@ results change.
     not demote `array-bounds`: the warning is promoted again by the kernel's
     `mm/Makefile` directory flag. Kept broad `-Wno-error` and added the proven
     targeted `-Wno-error=array-bounds` exception. This keeps other warning
-    classes non-fatal while handling the directory-level override.
+    classes non-fatal while handling the directory-level override. Pushed
+    builder commit `db08206`; kernel run `48067888301` is in progress.
 
 ## Current status and next work
 
@@ -186,6 +187,7 @@ results change.
 - Kernel run `48066551152` failed on `array-bounds` because `mm/Makefile`
   reapplied `-Werror`; the workflow now pairs global and targeted warning
   demotion. Check the next run for hard compiler errors and artifacts.
+- Check the eventual result and artifacts for kernel run `48067888301`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
