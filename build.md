@@ -125,7 +125,8 @@ results change.
     Added braces around the read-error `if/else`, keeping the existing
     unconditional `cccr_value` reset outside the branches. Pushed kernel commit
     `a978ec1d8af27143312446bef9812c657578bd1d` and pinned the builder workflow
-    to it to restart CI.
+    to it to restart CI. Confirmed new kernel run `48057309629` is in progress
+    on builder commit `adf2264`.
 
 ## Current status and next work
 
@@ -139,7 +140,7 @@ results change.
 - Build and verify kernel source commit
   `a978ec1d8af27143312446bef9812c657578bd1d`; previous kernel runs failed
   before producing artifacts.
-- Check the new kernel CI run triggered by this source pin update.
+- Check the eventual result and artifacts for kernel run `48057309629`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
