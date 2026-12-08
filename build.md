@@ -174,6 +174,14 @@ results change.
     targeted `-Wno-error=array-bounds` exception. This keeps other warning
     classes non-fatal while handling the directory-level override. Pushed
     builder commit `db08206`; kernel run `48067888301` is in progress.
+27. Inspected `logs_129945150286.zip` from that run. It passed the earlier
+    array-bounds failure and stopped at `security/keys/keyring.c` because
+    `security/Makefile` appends `-Werror` after `KCFLAGS`, re-promoting
+    `maybe-uninitialized`. Updated `scripts/Makefile.lib` to append only the
+    `-Wno-error*` options from `KCFLAGS` after per-directory C flags, so the
+    requested warning demotion takes effect consistently. Pushed kernel commit
+    `ff358b0f05d768145cbd46638b070b926361a967` and pinned the builder to it for
+    another live CI run.
 
 ## Current status and next work
 
@@ -184,10 +192,10 @@ results change.
   is not copied into the builder repo; the workflow fetches the vendor repo
   directly.
 - No complete LineageOS 18.1 build has been run yet. No ROM ZIP is available.
-- Kernel run `48066551152` failed on `array-bounds` because `mm/Makefile`
-  reapplied `-Werror`; the workflow now pairs global and targeted warning
-  demotion. Check the next run for hard compiler errors and artifacts.
-- Check the eventual result and artifacts for kernel run `48067888301`.
+- Kernel run `48067888301` failed because local `-Werror` flags came after the
+  broad warning demotion. Kernel source commit
+  `ff358b0f05d768145cbd46638b070b926361a967` reapplies the demotion options
+  after those local flags; check the new run for hard errors and artifacts.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
