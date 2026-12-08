@@ -142,7 +142,8 @@ results change.
     initial compat decision once, reused it for setup and copyback, and zero-
     initialized `iwp`. Pushed kernel commit
     `0a06e16ade5eafde7f11336a4553978969ec6f31` and pinned the builder to it to
-    restart kernel CI.
+    restart kernel CI. Confirmed run `48062428730` is in progress on builder
+    commit `b107799`.
 
 ## Current status and next work
 
@@ -156,7 +157,7 @@ results change.
 - Build and verify kernel source commit
   `0a06e16ade5eafde7f11336a4553978969ec6f31`; previous kernel runs failed
   before producing artifacts.
-- Check the new kernel CI run triggered by this source pin update.
+- Check the eventual result and artifacts for kernel run `48062428730`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
