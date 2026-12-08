@@ -166,6 +166,8 @@ results change.
     the log but no longer stop the build, while hard compiler errors still do.
     This replaces the previous per-warning exceptions and lets CI reveal any
     non-warning errors without requiring a rebuild for each warning category.
+    Pushed builder commit `af4d503`; confirmed kernel run `48066551152` is in
+    progress.
 
 ## Current status and next work
 
@@ -179,6 +181,7 @@ results change.
 - The latest archived build stopped because a legacy warning was treated as an
   error. The workflow now uses broad warning demotion; check the next run for
   hard compiler errors and generated artifacts.
+- Kernel run `48066551152` is currently in progress with `KCFLAGS=-Wno-error`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
