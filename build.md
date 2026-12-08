@@ -152,7 +152,8 @@ results change.
     divide the structure size by `sizeof(uint32_t)`, matching its clear, copy,
     and iteration lengths. Pushed kernel commit
     `b9bc1bbab2fb4a321305d266c74722ca0782b581` and pinned the builder to it to
-    restart CI.
+    restart CI. Confirmed run `48064142936` is in progress on builder commit
+    `f0db5b9`.
 
 ## Current status and next work
 
@@ -166,7 +167,7 @@ results change.
 - Build and verify kernel source commit
   `b9bc1bbab2fb4a321305d266c74722ca0782b581`; previous kernel runs failed
   before producing artifacts.
-- Check the new kernel CI run triggered by this source pin update.
+- Check the eventual result and artifacts for kernel run `48064142936`.
 - Manually dispatch the corrected ROM workflow; the screenshot run predates
   the fix and does not exercise it.
 - Obtain the exact stock scatter/super metadata; set and verify dynamic
